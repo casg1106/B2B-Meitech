@@ -1,0 +1,209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Appointment {
+  id               String           @id
+  eventId          String?
+  slotId           String
+  buyerEmail       String
+  buyerName        String?
+  tableNumber      Int?
+  note             String?
+  createdAt        DateTime         @default(now())
+  Event            Event?           @relation(fields: [eventId], references: [id])
+  AvailabilitySlot AvailabilitySlot @relation(fields: [slotId], references: [id])
+
+  @@index([eventId])
+  @@index([slotId, tableNumber])
+}
+
+model AvailabilitySlot {
+  id             String         @id
+  vendorId       String
+  startsAt       DateTime
+  endsAt         DateTime
+  capacity       Int            @default(1)
+  booked         Int            @default(0)
+  isOpen         Boolean        @default(true)
+  Appointment    Appointment[]
+  Invitations    Invitation[]
+  VendorOffering VendorOffering @relation(fields: [vendorId], references: [id])
+
+  @@unique([vendorId, startsAt])
+  @@index([vendorId, startsAt])
+}
+
+model CatalogItem {
+  id          String        @id
+  tag         String        @unique
+  name        String
+  priority    Int           @default(0)
+  description String?
+  imageUrl    String?
+  active      Boolean       @default(true)
+  ResponseTop ResponseTop[]
+}
+
+model CompanyProfile {
+  id             String           @id
+  userId         String           @unique
+  companyName    String
+  address        String?
+  postalCode     String?
+  city           String?
+  state          String?
+  phone          String?
+  sector         String?
+  volume         String?
+  details        String?          // Descripción de lo que ofrece (oferta)
+  User           User             @relation(fields: [userId], references: [id])
+  VendorOffering VendorOffering[]
+  Invitations    Invitation[]
+}
+
+model Response {
+  id          String        @id
+  eventId     String?
+  userId      String?
+  createdAt   DateTime      @default(now())
+  industry    String?
+  process     String?
+  volume      String?
+  certified   Boolean       @default(false)
+  location    String?
+  details     String?       // Descripción de lo que busca (demanda)
+  scoreJson   Json?
+  Event       Event?        @relation(fields: [eventId], references: [id])
+  User        User?         @relation(fields: [userId], references: [id])
+  ResponseTop ResponseTop[]
+
+  @@index([eventId])
+}
+
+model ResponseTop {
+  id            String       @id
+  responseId    String
+  rank          Int
+  catalogTag    String
+  offerName     String?
+  catalogItemId String?
+  CatalogItem   CatalogItem? @relation(fields: [catalogItemId], references: [id])
+  Response      Response     @relation(fields: [responseId], references: [id])
+
+  @@unique([responseId, rank])
+}
+
+model Service {
+  id       String  @id
+  sector   String
+  category String
+  slug     String  @unique
+  active   Boolean @default(true)
+
+  @@index([category])
+  @@index([sector])
+}
+
+model User {
+  id             String          @id
+  name           String?
+  email          String          @unique
+  role           Role            @default(BUYER)
+  roleChosen     Boolean         @default(false)
+  passwordHash   String?
+  emailVerified  DateTime?
+  verifyToken    String?         @unique
+  verifyExpires  DateTime?
+  resetToken     String?         @unique
+  resetExpires   DateTime?
+  subscribed     Boolean         @default(false)
+  profileOk      Boolean         @default(false)
+  eventId               String?
+  registrationSegment   RegistrationSegment?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime
+  Event          Event?          @relation(fields: [eventId], references: [id])
+  CompanyProfile CompanyProfile?
+  Response       Response[]
+  Invitations    Invitation[]
+
+  @@index([eventId, role])
+}
+
+model VendorOffering {
+  id               String             @id
+  eventId          String?
+  profileId        String
+  catalogTag       String
+  contactName      String?
+  contactEmail     String?
+  contactPhone     String?
+  notes            String?
+  Event            Event?             @relation(fields: [eventId], references: [id])
+  AvailabilitySlot AvailabilitySlot[]
+  CompanyProfile   CompanyProfile     @relation(fields: [profileId], references: [id])
+
+  @@unique([profileId, catalogTag])
+  @@index([eventId, catalogTag])
+}
+
+model Event {
+  id              String           @id
+  name            String
+  slug            String           @unique
+  startDate       DateTime
+  endDate         DateTime
+  location        String?
+  description     String?
+  isActive        Boolean          @default(false)
+  isArchived      Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  Users           User[]
+  VendorOfferings VendorOffering[]
+  Responses       Response[]
+  Appointments    Appointment[]
+  Invitations     Invitation[]
+
+  @@index([isActive])
+  @@index([isArchived])
+}
+
+model Invitation {
+  id            String    @id
+  eventId       String
+  vendorId      String    // CompanyProfile.id del proveedor
+  buyerId       String    // User.id del comprador
+  slotId        String    // AvailabilitySlot.id seleccionado
+  status        String    @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  message       String?   // Mensaje opcional del proveedor
+  createdAt     DateTime  @default(now())
+  respondedAt   DateTime?
+
+  Event            Event            @relation(fields: [eventId], references: [id])
+  CompanyProfile   CompanyProfile   @relation(fields: [vendorId], references: [id])
+  Buyer            User             @relation(fields: [buyerId], references: [id])
+  AvailabilitySlot AvailabilitySlot @relation(fields: [slotId], references: [id])
+
+  @@index([eventId])
+  @@index([vendorId])
+  @@index([buyerId, status])
+}
+
+enum Role {
+  ADMIN
+  BUYER
+  EXTERNAL_VENDOR
+  EXHIBITOR
+}
+
+enum RegistrationSegment {
+  INJECTED_PARTS
+  CASTING
+}

@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* Paleta del sitio con CSS variables */
+:root {
+  --bg: #f7f6ec; /* crema (de la página) */
+  --text: #080808; /* casi negro */
+  --accent: #e2b10a; /* dorado */
+  --muted: #6b6b6b; /* texto secundario */
+  --card: #ffffff; /* tarjetas / inputs */
+  --border: #e5e0d3; /* líneas suaves sobre el fondo crema */
+}
+
+/* Mapear variables a nombres tipo Tailwind (v4) */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-accent: var(--accent);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --font-sans: var(--font-sans); /* definida en layout.js con next/font */
+}
+
+/* Reset básico */
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth; /* 👈 esto hace que todos los scroll sean suaves */
+}
+
+/* Fuente global */
+.font-sans {
+  font-family: var(--font-sans), system-ui, -apple-system, Segoe UI, Roboto,
+    Arial, sans-serif;
+}
+
+/* Helpers */
+.btn-primary {
+  background: var(--accent);
+  color: #111;
+  border-radius: 0.5rem;
+  padding: 0.6rem 1.1rem;
+  font-weight: 600;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.input {
+  @apply w-full rounded-lg border px-3 py-2 shadow-sm;
+  border-color: var(--border);
+  background: #fff;
+  color: var(--text);
+}
+
+.label {
+  @apply block mb-1 font-semibold;
+}
+
+/* Utilidades para headings, bullets, badges y card sticky */
+/* Heading grande que fluye entre móvil y desktop */
+.heading-xl {
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-size: clamp(28px, 6vw, 52px); /* antes: text-[40px] md:text-[52px] */
+}
+.section-subtitle {
+  color: var(--muted);
+  font-size: clamp(14px, 3.6vw, 18px);
+}
+
+.bullets {
+  @apply mt-6 space-y-3;
+}
+.bullet {
+  @apply flex items-start gap-3;
+}
+.bullet-dot {
+  @apply mt-2 h-2 w-2 rounded-full;
+  background: var(--accent);
+}
+
+/* --- Padding de cards sólo en móviles angostos --- */
+@media (max-width: 640px) {
+  .card {
+    /* p-6 en desktop, más amable en mobile */
+    padding: 1.25rem; /* sobrescribe el p-6 cuando el viewport es estrecho */
+  }
+}
+
+.badge {
+  @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold;
+  background: var(--accent);
+}
+
+.sticky-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  /* antes: @apply p-6 md:p-8 shadow-sm; */
+  padding: 1rem; /* móvil */
+}
+@media (min-width: 768px) {
+  .sticky-card {
+    padding: 2rem;
+  }
+}
+
+/* ===== Footer helpers ===== */
+.footer-heading {
+  font-weight: 800; /* Montserrat ExtraBold-like */
+  letter-spacing: 0.02em;
+  font-size: 0.95rem; /* ~15px */
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.footer-link:hover {
+  color: var(--accent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .bullets {
+    overflow: visible;
+    padding-left: 0;
+    margin-top: 1rem;
+  }
+
+  /* Alinea el contenido respecto a la primera línea del texto */
+  .bullet {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  /* El punto escala con la fuente y cae justo sobre la primera línea */
+  .bullet-dot {
+    flex: none;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 9999px;
+    background: var(--accent);
+    /* Empuje muy fino para casarlo con la “altura de mayúsculas” */
+    transform: translateY(0.05em);
+  }
+
+  .bullet p {
+    line-height: 1.45;
+  }
+}
+
+/* Solo aplica al formulario de registro */
+.registro-form .sticky-card {
+  padding: 1rem; /* más compacto */
+}
+@media (min-width: 768px) {
+  .registro-form .sticky-card {
+    padding: 1.25rem; /* en lugar de 2rem */
+  }
+}
+
+.registro-form .input {
+  padding-top: 0.4rem; /* más bajitos */
+  padding-bottom: 0.4rem;
+}
+
+.registro-form .label {
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .reset-mobile-center {
+    /* fix mobile address bar issues */
+    min-height: calc(100svh - 96px);
+    display: grid;
+    place-items: center; /* centers both horizontally & vertically */
+    padding-top: 0 !important; /* remove the mobile PT so it can truly center */
+  }
+}
